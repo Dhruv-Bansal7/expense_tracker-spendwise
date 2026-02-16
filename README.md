@@ -10,7 +10,6 @@ SpendWise is a React Native (Expo) personal expense tracker for Android with:
 - Expense history with filters, edit/delete, swipe actions
 - Map-based expense markers + total spend per location
 - Weekly auto-summary insights
-- Android SMS parsing regex + confirmation save flow
 - Settings (dark mode, currency, CSV export, reset)
 - Offline cache with SQLite for faster loading and no-internet viewing
 
@@ -73,17 +72,12 @@ Scan QR code in Expo Go.
 - Installed APK works without `npx expo start`.
 - App still needs internet to read/write cloud Firebase data.
 
-## 6. SMS detection note (important)
-`react-native-get-sms-android` is a native Android module.  
-Inbox SMS reading does not run inside plain Expo Go.  
-For full SMS detection you need custom dev client or EAS build:
+## 6. Build profiles
+`safe-release` profile builds a standalone APK optimized for install/testing:
 
 ```bash
-npx expo prebuild
-npx expo run:android
+eas build -p android --profile safe-release
 ```
-
-Voice recognition uses `@react-native-voice/voice`, which also requires a custom dev client (or EAS build).
 
 ## 7. Build APK (free)
 ```bash

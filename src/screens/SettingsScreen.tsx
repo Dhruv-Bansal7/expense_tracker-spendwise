@@ -4,34 +4,30 @@ import { Alert, ScrollView, StyleSheet, Text, View, Switch } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { logout } from '@store/slices/authSlice';
-import { clearCachedExpenses, clearExpenses, createExpense } from '@store/slices/expenseSlice';
+import { clearCachedExpenses, clearExpenses } from '@store/slices/expenseSlice';
 import {
-  deductWalletByExpense,
   fetchUserSettings,
   resetSettings,
   saveUserProfile,
   saveWalletBalances,
   setCurrency,
-  setDarkMode,
-  setSmsDetectionEnabled
+  setDarkMode
 } from '@store/slices/settingsSlice';
 import AppButton from '@components/AppButton';
 import AppInput from '@components/AppInput';
 import GlassCard from '@components/GlassCard';
 import ScreenHero from '@components/ScreenHero';
 import { exportExpensesToCsv } from '@utils/csvExport';
-import { smsService } from '@services/smsService';
 import { useTheme } from '@styles/ThemeProvider';
 
 const SettingsScreen = () => {
   const dispatch = useAppDispatch();
   const settings = useAppSelector((s: { settings: any }) => s.settings);
-  const { darkMode, currency, smsDetectionEnabled, profile, wallet } = settings;
+  const { darkMode, currency, profile, wallet } = settings;
   const expenses = useAppSelector((s: { expense: { expenses: any } }) => s.expense.expenses);
   const user = useAppSelector((s: { auth: { user: any } }) => s.auth.user);
   const { palette } = useTheme();
 
-  const [smsLoading, setSmsLoading] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingWallet, setSavingWallet] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(true);
@@ -60,49 +56,6 @@ const SettingsScreen = () => {
     setBankInput(String(wallet?.bank ?? 0));
     setCreditInput(String(wallet?.credit ?? 0));
   }, [wallet?.cash, wallet?.bank, wallet?.credit]);
-
-  const runSmsScan = async () => {
-    setSmsLoading(true);
-    const parsed = await smsService.readRecentBankSms(30);
-    setSmsLoading(false);
-    if (!parsed.length) {
-      Alert.alert('SMS Scan', 'No transaction SMS detected.');
-      return;
-    }
-    const first = parsed[0];
-    Alert.alert(
-      'Save detected expense?',
-      `${first.category} - ${first.amount}${first.merchant ? ` at ${first.merchant}` : ''}`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Save',
-          onPress: () => {
-            if (!user?.uid) return;
-            dispatch(
-              createExpense({
-                userId: user.uid,
-                amount: first.amount,
-                category: first.category,
-                paymentMode: 'Card',
-                date: new Date().toISOString(),
-                time: new Date().toISOString(),
-                locationName: first.merchant || 'From SMS',
-                notes: 'Auto-detected from SMS'
-              })
-            );
-            dispatch(
-              deductWalletByExpense({
-                userId: user.uid,
-                paymentMode: 'Card',
-                amount: first.amount
-              })
-            );
-          }
-        }
-      ]
-    );
-  };
 
   const onSaveProfile = async () => {
     if (!user?.uid) return;
@@ -225,18 +178,6 @@ const SettingsScreen = () => {
               />
             ))}
           </View>
-        </GlassCard>
-
-        <GlassCard style={{ marginBottom: 12 }}>
-          <View style={styles.row}>
-            <Text style={{ color: palette.text }}>SMS Detection</Text>
-            <Switch value={smsDetectionEnabled} onValueChange={(v) => dispatch(setSmsDetectionEnabled(v))} />
-          </View>
-          <AppButton
-            title={smsLoading ? 'Scanning SMS...' : 'Scan Recent SMS'}
-            onPress={runSmsScan}
-            disabled={!smsDetectionEnabled || smsLoading}
-          />
         </GlassCard>
 
         <GlassCard>

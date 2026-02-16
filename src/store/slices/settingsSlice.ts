@@ -7,7 +7,6 @@ import type { RootState } from '@store/index';
 interface SettingsState {
   darkMode: boolean;
   currency: 'INR' | 'USD' | 'EUR';
-  smsDetectionEnabled: boolean;
   profile: UserProfile;
   wallet: WalletBalances;
   loadingProfile: boolean;
@@ -28,7 +27,6 @@ const defaultWallet: WalletBalances = {
 const initialState: SettingsState = {
   darkMode: false,
   currency: 'INR',
-  smsDetectionEnabled: false,
   profile: defaultProfile,
   wallet: defaultWallet,
   loadingProfile: false
@@ -130,9 +128,6 @@ const settingsSlice = createSlice({
     setCurrency(state, action: PayloadAction<'INR' | 'USD' | 'EUR'>) {
       state.currency = action.payload;
     },
-    setSmsDetectionEnabled(state, action: PayloadAction<boolean>) {
-      state.smsDetectionEnabled = action.payload;
-    },
     setWalletLocal(state, action: PayloadAction<WalletBalances>) {
       state.wallet = action.payload;
     },
@@ -171,7 +166,6 @@ const settingsSlice = createSlice({
 export const {
   setDarkMode,
   setCurrency,
-  setSmsDetectionEnabled,
   setWalletLocal,
   resetSettings
 } = settingsSlice.actions;
